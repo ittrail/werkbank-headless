@@ -1,0 +1,39 @@
+{
+  "name": "werkbank-headless",
+  "version": "1.2.1",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://werkbank.ittrail.at",
+  "repository": { "type": "git", "url": "git+https://github.com/ittrail/werkbank-headless.git" },
+  "bugs": "https://github.com/ittrail/werkbank-headless/issues",
+  "description": "Werkbank ohne Fenster: Dienst und Befehlszeile",
+  "bin": { "werkbank": "dist/werkbank.js" },
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "postinstall": "node scripts/rechte.mjs",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/build.mjs --tests && node --require ./test/nur-lokal.cjs --test --test-concurrency=2 \"dist-test/*.test.cjs\"",
+    "praxis": "node scripts/build.mjs && node scripts/build.mjs --tests && node --require ./test/nur-lokal.cjs test/praxis.mjs"
+  },
+  "dependencies": {
+    "koffi": "3.5.1",
+    "node-pty": "1.1.0"
+  },
+  "devDependencies": {
+    "@jsquash/jpeg": "1.6.0",
+    "@jsquash/png": "3.1.1",
+    "@jsquash/resize": "2.1.1",
+    "@jsquash/webp": "1.5.0",
+    "@types/node": "26.6.12",
+    "@types/ws": "8.18.2",
+    "@xterm/headless": "6.0.0",
+    "esbuild": "0.28.2",
+    "jsqr": "1.4.0",
+    "typescript": "7.1.2",
+    "uqr": "0.1.3",
+    "werkbank": "file:../werkbank",
+    "ws": "8.23.4"
+  },
+  "author": "IT-Trail GmbH"
+}

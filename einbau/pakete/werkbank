@@ -1,0 +1,9 @@
+#!/bin/sh
+# Startet die mitgelieferte Laufzeit. Der Befehl ist meist eine Verknüpfung hierher, darum erst den echten Ort suchen.
+s=$0
+while [ -h "$s" ]; do
+  l=$(readlink "$s")
+  case $l in /*) s=$l ;; *) s=${s%/*}/$l ;; esac
+done
+d=$(CDPATH='' cd -P -- "${s%/*}/.." && pwd -P) || exit 1
+exec "$d/node/bin/node" "$d/dist/werkbank.js" "$@"

@@ -1,0 +1,10 @@
+if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+  vonaussen
+  f=/etc/systemd/system/werkbank.service
+  if [ -f $f ] && unser "$(cat $f)"; then systemctl -q disable --now werkbank.service || true; rm -f $f; systemctl daemon-reload; fi
+  dienste is-enabled > "$liste"
+  while read -r u n; do [ "$u" = system ] || einer "$u" "$n" env HOME="$(getent passwd "$n" | cut -d: -f6)" /usr/bin/werkbank service uninstall --yes || true; done < "$liste"
+  rm -f "$liste"
+fi
+if [ "$1" = remove ]; then reste; fi
+exit 0

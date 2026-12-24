@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node"], "strict": true, "noEmit": true,
+    "skipLibCheck": true, "esModuleInterop": true, "resolveJsonModule": true, "allowImportingTsExtensions": true,
+    "noUnusedLocals": true, "noFallthroughCasesInSwitch": true,
+    // Die Quellen von Werkbank liegen im Ordner daneben und finden ihre Bibliotheken hier
+    "paths": { "ws": ["./node_modules/@types/ws/index.d.ts"], "koffi": ["./node_modules/koffi/index.d.ts"], "node-pty": ["./node_modules/node-pty/typings/node-pty.d.ts"], "@jsquash/*.wasm": ["./src/wasm.d.ts"] }
+  },
+  "include": ["src", "einbau", "test/*.ts"]
+}

@@ -1,0 +1,5 @@
+# gitleaks configuration of this repository: the default rules, no exceptions.
+title = "werkbank-headless"
+
+[extend]
+useDefault = true

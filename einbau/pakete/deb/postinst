@@ -1,0 +1,3 @@
+# abort-upgrade: Das neue Paket ließ sich nicht auspacken, die bisherige Fassung steht noch da und soll auch wieder laufen
+case $1 in configure | abort-upgrade) if [ -f "$liste" ]; then alle start; rm -f "$liste"; fi ;; esac
+exit 0

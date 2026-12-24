@@ -1,0 +1,4 @@
+# Beim Aktualisieren den Dienst anhalten: Er lädt Teile erst bei Bedarf nach und bekäme sonst alte und neue gemischt
+# (angehängt, denn nach einem weggerissenen Anlauf steht dort noch, was der angehalten hat)
+if [ "$1" = upgrade ]; then vonaussen; dienste is-active >> "$liste"; alle stop; fi
+exit 0
