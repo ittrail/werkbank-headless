@@ -12,7 +12,7 @@ import kernEn from 'werkbank/src/shared/i18n/en/remote.json';
 import { all, COMMANDS, flagsOf, helpFor, main, overview, parse, type Befehl } from '../src/cli/aufruf';
 import { SETTINGS } from '../src/cli/befehle';
 import { complete, script, SHELLS } from '../src/cli/ergaenzen';
-import { argFor, find, findPeer, labelOf, shortId } from '../src/cli/freigabe';
+import { argFor, askShare, find, findPeer, labelOf, shortId } from '../src/cli/freigabe';
 import { io, setupIo, width } from '../src/cli/term';
 import { Fehler } from '../src/fehler';
 import { AREAS } from 'werkbank/src/shared/i18n';
@@ -69,11 +69,18 @@ test('Hilfe und Befehle passen zueinander: jede Einstellung steht im Text', () =
   for (const p of every()) { const c = p[p.length - 1], names = flagsOf(c).flatMap((f) => [f.name, ...(f.short ? [f.short] : [])]); assert.equal(new Set(names).size, names.length, c.name); assert.ok(c.run || c.subs, c.name); }
 });
 
+test('Limits aus bleibt aus, auch wenn eine Verbindung zwischendurch gar nichts sieht', async () => {
+  const o = { none: true, title: '' }, ask = (flags: Parameters<typeof askShare>[0], now: Awaited<ReturnType<typeof askShare>>) => askShare(flags, [], { ...o, now });
+  const off = await ask({ limits: 'off' }, { projects: 'alle', ids: [], level: 'arbeiten' }); assert.deepEqual(off, { projects: 'alle', ids: [], level: 'arbeiten', limits: false });
+  const none = await ask({ projects: 'none' }, off), again = await ask({ projects: 'all', level: 'view' }, none); assert.deepEqual([none.limits, again], [false, { projects: 'alle', ids: [], level: 'lesen', limits: false }]);
+  assert.equal((await ask({ projects: 'all', level: 'view', limits: 'on' }, again)).limits, true);
+});
+
 test('Vervollständigung kennt Befehle, Schalter und Werte', async () => {
   useLanguage('de');
   const words = async (...a: string[]) => (await complete(a)).map((l) => l.split('\t')[0]);
   assert.deepEqual(await words('--cur=p'), ['pair', 'peers', 'projects', 'project']); assert.deepEqual(await words('--cur=', 'project'), ['add', 'hide', 'show']);
-  assert.deepEqual(await words('--cur=--l', 'pair'), ['--level', '--lang']); assert.deepEqual(await words('--cur=', 'pair', '--level'), ['view', 'work']);
+  assert.deepEqual(await words('--cur=--l', 'pair'), ['--level', '--limits', '--lang']); assert.deepEqual(await words('--cur=', 'pair', '--level'), ['view', 'work']);
   assert.deepEqual(await words('--cur=c', 'config'), ['connections', 'claude-path', 'claude-args']); assert.deepEqual(await words('--cur=', 'config', 'connections'), ['on', 'off']); assert.deepEqual(await words('--cur=', 'config', 'proxy'), []);
   assert.deepEqual(await words('--cur=', 'project', 'add'), []); assert.deepEqual(await words('--cur=', 'completion'), [...SHELLS]);
   for (const s of SHELLS) assert.match(script(s)!, /werkbank __complete/); assert.equal(script('tcsh'), undefined);
@@ -131,8 +138,8 @@ test('Texte: Befehle, zu denen sie raten, gibt es', () => {
 });
 test('Die Warnung vor „arbeiten“ ist dieselbe wie in der Desktop-App', () => {
   const here = (s: string): string => s.replace('als dieser PC', 'als dieser Rechner').replace('as this PC', 'as this computer');
-  assert.equal(de.share.workWarnWindows, here(kernDe.workWarn)); assert.equal(en.share.workWarnWindows, here(kernEn.workWarn));
-  assert.equal(de.share.workWarn, here(kernDe.workWarn).replace('Windows-Konto', 'Konto auf diesem Rechner')); assert.equal(en.share.workWarn, here(kernEn.workWarn).replace('Windows account', 'account on this computer'));
+  assert.equal(de.share.workWarnWindows, here(kernDe.workWarn.win32)); assert.equal(en.share.workWarnWindows, here(kernEn.workWarn.win32));
+  assert.equal(de.share.workWarn, here(kernDe.workWarn.win32).replace('Windows-Konto', 'Konto auf diesem Rechner')); assert.equal(en.share.workWarn, here(kernEn.workWarn.win32).replace('Windows account', 'account on this computer'));
 });
 
 const root = path.join(__dirname, '..'), core = path.resolve(root, process.env.WERKBANK_QUELLE ?? '../werkbank');

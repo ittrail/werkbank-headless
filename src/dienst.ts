@@ -120,7 +120,7 @@ async function serve(o: DienstOptions, dir: string, log: Protokoll, surprise: (e
   let owner: Kanal | undefined, told: Remote | undefined;
   const watchers = new Set<Kanal>();
   const u: Umgebung = {
-    dir, version: VERSION, indexer: path.join(__dirname, 'indexer.js'),
+    dir, version: VERSION, indexer: path.join(__dirname, 'indexer.js'), counter: path.join(__dirname, 'zaehler.js'),
     terminalHost: () => nodeHost(path.join(__dirname, 'terminal-host.js')),
     encrypt: vault.encrypt, decrypt: vault.decrypt,
     trash: (f) => trash(f, dir), thumb: (source, size) => thumbs.make(source, size), thumbs: canThumb,

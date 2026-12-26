@@ -11,7 +11,7 @@ export function writtenSession(claude, cwd) {
   fs.writeFileSync(path.join(dir, `${id}.jsonl`), [
     line({ type: 'user', message: { role: 'user', content: 'Räum den Keller auf' } }, 0), line({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'Ich fange links an.' }] } }, 5),
     queued('Lass die Kiste mit dem Werkzeug stehen', { origin: { kind: 'human' }, humanTurn: true }, 10), queued('Nachricht einer anderen Sitzung', { origin: { kind: 'peer' }, isMeta: true }, 12),
-    line({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'Fertig, die Kiste steht noch.' }] } }, 20), line({ type: 'ai-title', aiTitle: 'Keller aufräumen' }, 21), ''].join('\n'));
+    line({ type: 'assistant', requestId: 'req_1', message: { id: 'msg_1', model: 'claude-opus-5-6', role: 'assistant', content: [{ type: 'text', text: 'Fertig, die Kiste steht noch.' }], usage: { input_tokens: 3, output_tokens: 1234, cache_read_input_tokens: 5000, cache_creation_input_tokens: 70 } } }, 20), line({ type: 'ai-title', aiTitle: 'Keller aufräumen' }, 21), ''].join('\n'));
   fs.appendFileSync(path.join(claude, 'history.jsonl'), JSON.stringify({ sessionId: id, display: 'Räum den Keller auf', timestamp: at, project: cwd }) + '\n');
   return { id, turns: ['du: Räum den Keller auf', 'claude: Ich fange links an.', 'du: Lass die Kiste mit dem Werkzeug stehen', 'claude: Fertig, die Kiste steht noch.'] };
 }

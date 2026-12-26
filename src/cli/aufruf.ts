@@ -24,22 +24,23 @@ export interface Befehl {
 
 const YES: Flag = { name: 'yes', short: 'y', about: 'flag.yes' };
 const PROJECTS: Flag = { name: 'projects', value: 'flag.projectsValue', about: 'flag.projects' }, LEVEL: Flag = { name: 'level', value: 'flag.levelValue', values: ['view', 'work'], about: 'flag.level' };
+const LIMITS: Flag = { name: 'limits', value: 'flag.limitsValue', values: ['on', 'off'], about: 'flag.limits' };
 const NONE_TOO: Flag = { ...PROJECTS, about: 'flag.projectsNone' };
-const shareFlags = (a: Aufruf) => ({ projects: a.flag('projects'), level: a.flag('level'), qr: !a.has('no-qr') });
+const shareFlags = (a: Aufruf) => ({ projects: a.flag('projects'), level: a.flag('level'), limits: a.flag('limits'), qr: !a.has('no-qr') });
 const serviceSub = (name: ServiceCommand, flags: Flag[] = []): Befehl => ({
   name, about: `help.service_${name}` as Key, count: [0, 0], json: true, flags, run: (a) => service(name, { system: a.has('system'), atLogon: a.has('at-logon'), yes: a.has('yes') }),
 });
 
 export const COMMANDS: { title: Key; list: Befehl[] }[] = [
   { title: 'help.groupConnect', list: [
-    { name: 'pair', about: 'help.pair', long: 'help.pairLong', count: [0, 0], json: true, flags: [PROJECTS, LEVEL, { name: 'no-qr', about: 'flag.noQr' }], examples: ['werkbank pair', 'werkbank pair --projects all --level view'], run: (a) => b.withLine((l) => invite(l, shareFlags(a))) },
-    { name: 'join', about: 'help.join', long: 'help.joinLong', args: 'args.link', count: [0, 1], json: true, flags: [NONE_TOO, LEVEL], examples: ['werkbank join', 'werkbank join --projects none'], run: (a) => {
+    { name: 'pair', about: 'help.pair', long: 'help.pairLong', count: [0, 0], json: true, flags: [PROJECTS, LEVEL, LIMITS, { name: 'no-qr', about: 'flag.noQr' }], examples: ['werkbank pair', 'werkbank pair --projects all --level view'], run: (a) => b.withLine((l) => invite(l, shareFlags(a))) },
+    { name: 'join', about: 'help.join', long: 'help.joinLong', args: 'args.link', count: [0, 1], json: true, flags: [NONE_TOO, LEVEL, LIMITS], examples: ['werkbank join', 'werkbank join --projects none'], run: (a) => {
       // Als Argument stand der Link kurz in der Prozessliste; so verschwindet er dort wieder, wo das System es zulässt
       if (a.args[0]) process.title = 'werkbank join';
       return b.withLine((l) => join(l, a.args[0], shareFlags(a)));
     } },
     { name: 'peers', about: 'help.peers', count: [0, 0], json: true, run: () => b.peers() },
-    { name: 'share', about: 'help.share', long: 'help.shareLong', args: 'args.peer', count: [0, 1], json: true, words: 'peers', flags: [NONE_TOO, LEVEL], examples: ['werkbank share Laptop', 'werkbank share Laptop --projects all --level work'], run: (a) => b.share(a.args[0], shareFlags(a)) },
+    { name: 'share', about: 'help.share', long: 'help.shareLong', args: 'args.peer', count: [0, 1], json: true, words: 'peers', flags: [NONE_TOO, LEVEL, LIMITS], examples: ['werkbank share Laptop', 'werkbank share Laptop --projects all --level work', 'werkbank share Laptop --limits off'], run: (a) => b.share(a.args[0], shareFlags(a)) },
     { name: 'rename', about: 'help.rename', args: 'args.rename', count: [2, 2], json: true, words: 'peers', run: (a) => b.rename(a.args[0], a.args[1]) },
     { name: 'unpair', about: 'help.unpair', long: 'help.unpairLong', args: 'args.peer', count: [0, 1], json: true, words: 'peers', flags: [YES], run: (a) => b.unpair(a.args[0], a.has('yes')) },
   ] },

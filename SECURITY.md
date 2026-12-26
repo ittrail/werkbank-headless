@@ -39,8 +39,9 @@ Node.js or another dependency to its maintainers.
   `werkbank` repository. It is in every copy on purpose, belongs to the public proxy run by
   IT-Trail GmbH and is not a secret. It opens no computer and decrypts nothing. It only allows the
   proxy to lock out old versions later by changing the code. No other proxy ever gets it.
-- **Claude does not ask.** New sessions start with `--dangerously-skip-permissions` until you
-  change `claude-args`. The README says so.
+- **Claude may work without asking.** If `claude-args` contains `--dangerously-skip-permissions`, Claude
+  runs commands without permission. Up to version 1.2.1 this was the default, and an update keeps your
+  setting. The README says so.
 - **"Work" means full power.** Whoever may work can do everything your account can, and can read the
   key of this service too. Only "view" is limited to the chosen projects. A way out of "view" is a finding.
 - **The key on Linux and macOS** is in a file that only your account can read, next to the data it

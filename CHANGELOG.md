@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.0
+
+**Before you update**
+
+- **New installations start Claude without `--dangerously-skip-permissions`:** Claude asks before it runs commands or changes files.
+  Existing installations keep their launch options.
+- **Existing connections that share all projects also show the limits of your Claude account from now on.** `werkbank share <name> --limits off`
+  hides them.
+
+**New**
+
+- Counts the tokens of the sessions on this computer and passes on the limits of its Claude account.
+- `werkbank share` and `werkbank pair` have `--limits on|off`.
+- Runs schedules, continues sessions after the limit if you turn that on, and searches Claude's answers for connected devices.
+- An answer from a connected device counts only for the question that device shows. This needs 1.3 on both sides.
+
 ## 1.2.1
 
 The first version.

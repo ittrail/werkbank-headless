@@ -20,7 +20,7 @@ $ werkbank status
 Office server
 ■━■  Reachable via werkbank-proxy.ittrail.cloud
 
-Started    3 days ago, version 1.2.1
+Started    3 days ago, version 1.3.0
 Projects   3, plus 1 hidden
 Agents     2 open, 1 of them working
 Data       /home/anna/.local/share/werkbank
@@ -29,17 +29,21 @@ Data       /home/anna/.local/share/werkbank
 ■━■   Phone    Connected   can work
 ```
 
-## Before you start: Claude does not ask
+## Before you start: whether Claude asks
 
-New sessions start with `--dangerously-skip-permissions`, as in the desktop app. Agents run
-commands and change files without waiting for permission, with all the rights of your account.
-If you want Claude to ask, enter:
+Claude asks before it runs commands or changes files. The questions appear on the device you use the
+service from, and the session waits until you answer. If you want agents to work without asking, enter:
+
+```sh
+werkbank config claude-args --dangerously-skip-permissions
+```
+
+They then have all the rights of your account. **Up to version 1.2.1 this was the default.** If you
+update from there, your setting stays as it is. This is how you make Claude ask:
 
 ```sh
 werkbank config claude-args --permission-mode default
 ```
-
-The questions then appear on the device you use the service from.
 
 ## Installing
 
@@ -148,6 +152,11 @@ or over SSH.
 If you tried Werkbank with `werkbank run` first and that terminal is still open, `service install`
 asks whether it may end that service.
 
+**Usage, limits and schedules** appear on the devices you use the service from. The service counts the tokens in the
+histories on its computer and passes on the limits of the Claude account that is signed in there. If a session stops at a
+limit, you can tell it to go on afterwards, and you can let tasks start by themselves at set times. Both happen in the
+service, your PC or phone may be off by then.
+
 ## Commands
 
 Every command explains itself with `--help`. The output is in German or English like your system,
@@ -156,10 +165,10 @@ otherwise use `--lang de|en`.
 | Command | What it does |
 |---|---|
 | `werkbank status` | Shows whether the service is running and who is connected |
-| `werkbank pair [--projects all\|<names>] [--level view\|work] [--no-qr]` | Invites a phone or another PC |
+| `werkbank pair [--projects all\|<names>] [--level view\|work] [--limits on\|off] [--no-qr]` | Invites a phone or another PC |
 | `werkbank join` | Accepts an invitation |
 | `werkbank peers` | Shows all connections and what they may do |
-| `werkbank share [<name>]` | Changes what a connection may see and do; takes effect at once |
+| `werkbank share [<name>]` | Changes what a connection may see and do; takes effect at once. `--limits on\|off` shows or hides the limits of your Claude account |
 | `werkbank rename <name> <new name>` | Gives a connection another name |
 | `werkbank unpair [<name>]` | Ends a connection, for both sides |
 | `werkbank projects [--all]` | Shows what this computer offers |
@@ -232,7 +241,7 @@ to it. `werkbank status` points it out until you delete it.
 
 | Repository | What it is |
 |---|---|
-| [werkbank](https://github.com/ittrail/werkbank) | The Windows program and the core that this service shares |
+| [werkbank](https://github.com/ittrail/werkbank) | The program with a window and the core that this service shares |
 | **werkbank-headless** (this one) | The service without a window for Windows, macOS and Linux |
 | [werkbank-proxy](https://github.com/ittrail/werkbank-proxy) | The relay through which the devices find each other |
 | [werkbank-client-kern](https://github.com/ittrail/werkbank-client-kern) | The shared Rust core of the two apps |

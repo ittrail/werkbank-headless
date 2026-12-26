@@ -21,7 +21,7 @@ if (process.argv.includes('--tests')) {
   fs.rmSync('dist-test', { recursive: true, force: true });
   const files = fs.readdirSync('test').filter((f) => f.endsWith('.test.ts') && (!only.length || only.some((o) => f.startsWith(o)))).map((f) => 'test/' + f);
   // Dienst und Befehlszeile liegen dabei, damit ein Test sie als eigene Prozesse starten kann
-  const threads = { werkbank: 'src/cli/main.ts', dienst: 'src/dienst.ts', sperre: 'src/sperre.ts', 'vorschau-thread': 'src/vorschau-thread.ts', indexer: path.join(core, 'src/kern/indexer.ts'), 'terminal-host': path.join(core, 'src/kern/terminal-host.ts') };
+  const threads = { werkbank: 'src/cli/main.ts', dienst: 'src/dienst.ts', sperre: 'src/sperre.ts', 'vorschau-thread': 'src/vorschau-thread.ts', indexer: path.join(core, 'src/kern/indexer.ts'), zaehler: path.join(core, 'src/kern/zaehler.ts'), 'terminal-host': path.join(core, 'src/kern/terminal-host.ts') };
   if (!only.length) files.push('test/gegenstelle.ts');
   await build({ ...common, sourcemap: 'inline', entryPoints: files, outdir: 'dist-test', format: 'cjs', outExtension: { '.js': '.cjs' } });
   await build({ ...common, entryPoints: threads, outdir: 'dist-test', format: 'cjs' });
@@ -31,7 +31,7 @@ if (process.argv.includes('--tests')) {
     ...common, format: 'cjs', outdir: 'dist', legalComments: 'none', metafile: true,
     entryPoints: {
       werkbank: 'src/cli/main.ts', dienst: 'src/dienst.ts', 'vorschau-thread': 'src/vorschau-thread.ts',
-      indexer: path.join(core, 'src/kern/indexer.ts'), 'terminal-host': path.join(core, 'src/kern/terminal-host.ts'),
+      indexer: path.join(core, 'src/kern/indexer.ts'), zaehler: path.join(core, 'src/kern/zaehler.ts'), 'terminal-host': path.join(core, 'src/kern/terminal-host.ts'),
     },
   });
   // Welche Bibliotheken in dist/ stecken: Daraus sammelt scripts/paket die Lizenzen ein

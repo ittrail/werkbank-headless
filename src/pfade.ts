@@ -17,7 +17,8 @@ export const desktopDir = (): string => path.join(os.homedir(), 'Werkbank');
 /** Derselbe Ordner, auch über eine Verknüpfung oder anders geschrieben. Gibt es ihn noch nicht, zählt der Name. */
 export function sameDir(a: string, b: string): boolean {
   const at = (d: string): string => { try { const s = fs.statSync(d, { bigint: true }); return `${s.dev} ${s.ino}`; } catch { const p = path.join(real(path.dirname(path.resolve(d))), path.basename(d)); return process.platform === 'linux' ? p : p.toLowerCase(); } };
-  return at(a) === at(b);
+  // Windows nennt als Laufwerk manchmal 0, je nachdem, ob der Weg über eine Verknüpfung führt (Node 22.14, Windows 11 26200)
+  return at(a) === at(b) || (windows && real(a).toLowerCase() === real(b).toLowerCase());
 }
 
 export const filesIn = (dir: string) => ({

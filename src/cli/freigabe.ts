@@ -1,5 +1,6 @@
 /** Freigaben: aus Schaltern lesen, erfragen und in Worte fassen. Einladen, Beitreten und Ändern benutzen dieselben Fragen wie die Desktop-App. */
 import type { PeerInfo, ShareRule } from 'werkbank/src/shared/types';
+import { showsLimits } from 'werkbank/src/shared/verbrauch';
 import type { Projekt } from '../dienst';
 import { Fehler } from '../fehler';
 import { sag, t } from '../texte';
@@ -37,9 +38,12 @@ export const noteOf = (p: Projekt): string => (p.hidden ? t('projects.hidden') :
 /** Dieselbe Warnung wie in der Desktop-App, nur heißt der PC hier Rechner; ein Test hält beide gleich */
 export const workWarn = (): string => t(process.platform === 'win32' ? 'share.workWarnWindows' : 'share.workWarn');
 
-export interface ShareFlags { projects?: string; level?: string }
+export interface ShareFlags { projects?: string; level?: string; /** Limits des Claude-Kontos: on oder off. Gefragt wird danach nie, ohne Angabe bleibt es, wie es ist */ limits?: string }
 export interface ShareOptions { /** „Nichts“ steht zur Wahl: beim Beitreten und Ändern, nicht beim Einladen */ none: boolean; title: string; now?: ShareRule }
 export async function askShare(flags: ShareFlags, list: Projekt[], o: ShareOptions): Promise<ShareRule> {
+  const limits = flags.limits === undefined ? o.now?.limits : flags.limits === 'on', more = limits === undefined ? {} : { limits };
+  // Nur der Schalter für die Limits: Projekte und Recht bleiben
+  if (flags.limits !== undefined && flags.projects === undefined && flags.level === undefined && o.now && o.now.projects !== 'keine') return { ...o.now, ...more };
   const asked = flags.projects === undefined || (flags.level === undefined && flags.projects !== 'none');
   if (asked && !interactive()) throw new Fehler(sag('share.needFlags'), sag('share.needFlagsFix'), 2);
   if (flags.level !== undefined && !['view', 'work'].includes(flags.level)) throw new Fehler(sag('share.badLevel', { value: flags.level }), undefined, 2);
@@ -59,20 +63,20 @@ export async function askShare(flags: ShareFlags, list: Projekt[], o: ShareOptio
     projects = await select(o.title, choices, Math.max(0, choices.findIndex((c) => c.value === o.now?.projects)));
     if (projects === 'auswahl') ids = await pick(t('share.pickTitle'), sorted(list).map((p) => ({ id: p.id, name: p.name, note: noteOf(p) })), o.now?.ids);
   }
-  if (projects === 'keine') return { projects, ids: [], level: 'lesen' };
+  if (projects === 'keine') return { projects, ids: [], level: 'lesen', ...more };
   const level = flags.level ?? await select(t('share.levelTitle'), [
     { value: 'view', title: t('share.view'), hint: t('share.viewHint') }, { value: 'work', title: t('share.work'), hint: t('share.workHint'), warn: workWarn() },
   ], o.now?.level === 'arbeiten' ? 1 : 0);
-  return { projects, ids, level: level === 'work' ? 'arbeiten' : 'lesen' };
+  return { projects, ids, level: level === 'work' ? 'arbeiten' : 'lesen', ...more };
 }
 
 /** „Alle Projekte, auch künftige. Darf arbeiten.“ */
 export function ruleText(r: ShareRule, all: number, known: ReadonlySet<string>): string {
   if (r.projects === 'keine') return t('share.sumNone');
   const n = r.projects === 'alle' ? all : r.ids.filter((id) => known.has(id)).length;
-  return `${t(r.projects === 'alle' ? 'share.sumAll' : 'share.sumSome', { n })} ${t(r.level === 'arbeiten' ? 'share.theyWork' : 'share.theyView')}`;
+  return `${t(r.projects === 'alle' ? 'share.sumAll' : 'share.sumSome', { n })} ${t(r.level === 'arbeiten' ? 'share.theyWork' : 'share.theyView')}${showsLimits(r) ? ' ' + t('share.theyLimits') : ''}`;
 }
-export const ruleJson = (r: ShareRule) => ({ projects: r.projects === 'alle' ? 'all' : r.projects === 'keine' ? 'none' : 'selected', ids: r.ids, level: r.level === 'arbeiten' ? 'work' : 'view' });
+export const ruleJson = (r: ShareRule) => ({ projects: r.projects === 'alle' ? 'all' : r.projects === 'keine' ? 'none' : 'selected', ids: r.ids, level: r.level === 'arbeiten' ? 'work' : 'view', limits: showsLimits(r) });
 
 /** Hat seit dem Koppeln noch nie angerufen: Beide Zeiten entstehen im selben Augenblick, die zweite rückt mit der ersten Leitung weiter */
 export const silent = (p: PeerInfo): boolean => (p.status === 'offline' || p.status === 'verbindet') && p.lastSeen - p.since < 10;

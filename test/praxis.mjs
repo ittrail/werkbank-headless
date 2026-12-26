@@ -28,7 +28,7 @@ const until = async (what, f, ms = PATIENCE) => { for (const end = Date.now() + 
 const BIN = path.join(HOME, 'bin'), CLAUDE = path.join(BIN, windows ? 'claude.cmd' : 'claude');
 // Ohne AppData legte PowerShell seinen Zwischenspeicher in den Ordner, in dem der Test gerade steht
 for (const d of [BIN, ...(windows ? [path.join(HOME, 'AppData/Local'), path.join(HOME, 'AppData/Roaming')] : []), path.join(HOME, '.claude', 'sessions'), path.join(HOME, '.claude', 'projects'), ...['Kasse', 'Leitstand', 'Leitstand/.git', 'Geheim', 'Website mit einem ziemlich langen Namen'].map((p) => path.join(PROJECTS, p))]) fs.mkdirSync(d, { recursive: true });
-fs.writeFileSync(path.join(BIN, 'claude.cjs'), `const a=process.argv.slice(2);if(a[0]==='--version')console.log('2.1.352 (Claude Code)');else if(a[0]==='auth')console.log('{"loggedIn":true}');else{const fs=require('fs'),path=require('path'),go=()=>{const id=a[a.indexOf('--session-id')+1];fs.writeFileSync(path.join(process.env.HOME||process.env.USERPROFILE,'.claude/sessions',process.pid+'.json'),JSON.stringify({pid:process.pid,sessionId:id,cwd:process.cwd(),startedAt:Date.now(),status:'busy',statusUpdatedAt:Date.now(),updatedAt:Date.now()}));console.log('Claude-Probe arbeitet')};if(fs.existsSync('.git')){console.log('Trust this folder?');process.stdin.setRawMode(true).on('data',(d)=>{if(String(d).includes('1'))go()})}else go();setInterval(()=>{},1000)}`);
+fs.writeFileSync(path.join(BIN, 'claude.cjs'), `const a=process.argv.slice(2);if(a[0]==='--version')console.log('2.1.352 (Claude Code)');else if(a[0]==='auth')console.log('{"loggedIn":true}');else{const fs=require('fs'),path=require('path'),home=process.env.HOME||process.env.USERPROFILE,go=()=>{const id=a[a.indexOf('--session-id')+1];fs.writeFileSync(path.join(home,'claude-args.txt'),a.join('\\n'));fs.writeFileSync(path.join(home,'.claude/sessions',process.pid+'.json'),JSON.stringify({pid:process.pid,sessionId:id,cwd:process.cwd(),startedAt:Date.now(),status:'busy',statusUpdatedAt:Date.now(),updatedAt:Date.now()}));console.log('Claude-Probe arbeitet')};if(fs.existsSync('.git')){console.log('Trust this folder?');process.stdin.setRawMode(true).on('data',(d)=>{if(String(d).includes('1'))go()})}else go();setInterval(()=>{},1000)}`);
 fs.writeFileSync(CLAUDE, windows ? `@"${process.execPath}" "%~dp0claude.cjs" %*\r\n` : `#!/bin/sh\nexec "${process.execPath}" "$(dirname "$0")/claude.cjs" "$@"\n`, { mode: 0o755 });
 const env = { ...process.env, HOME, USERPROFILE: HOME, WERKBANK_DATA: DATA, LANG: 'de_AT.UTF-8', LC_ALL: '', PATH: BIN + path.delimiter + process.env.PATH, TERM: 'xterm-256color' };
 for (const k of ['CLAUDE_CONFIG_DIR', 'NO_COLOR', 'WERKBANK_AUFSICHT', 'JOURNAL_STREAM', 'LANGUAGE', 'LC_CTYPE', 'LC_MESSAGES']) delete env[k];
@@ -94,7 +94,7 @@ try {
   const c = await json('config');
   ok('Einstellungen kommen an', c.name === 'Büro-Server' && c.proxy.startsWith(URL_) && c['claude-args'] === '--model opus' && c['park-after'] === 0 && c.connections === false, JSON.stringify(c.connections));
   await cli(['config', 'claude-args', '--reset']);
-  ok('Zurück zur Vorgabe', (await json('config', 'claude-args')) === '--dangerously-skip-permissions');
+  ok('Zurück zur Vorgabe', (await json('config', 'claude-args')) === '');
   for (const [args, want] of [[['config', 'park-after', 'bald'], /zwischen 0 und 10080/], [['config', 'proxy', 'das ist keine Adresse'], /Adresse/], [['config', 'fabre'], /gibt es nicht/], [['config', 'proxy-code', 'geheim'], /nicht in die Befehlszeile/]]) { const r = await cli(args); ok(`Falsches wird erklärt: ${args.slice(0, 2).join(' ')}`, r.code && want.test(r.err), r.code ? '' : 'angenommen'); }
   for (const p of fs.readdirSync(PROJECTS)) await cli(['project', 'add', path.join(PROJECTS, p)]);
   const list = await json('projects');
@@ -219,6 +219,20 @@ try {
   await until('Sitzung drüben bei der Arbeit', () => k.mixed().sessions.some((x) => x.live?.status === 'busy'), 10_000);
   ok('Von drüben beantwortet, arbeitet sie weiter', (await json('status')).agents.working === 1 && (await json('projects')).find((p) => p.name === 'Leitstand').running === 1);
   { const w = writtenSession(path.join(HOME, '.claude'), path.join(PROJECTS, 'Leitstand')), read = await readFrom(k, w.id, until); ok('Was man mitten in der Arbeit schickt, steht von drüben gelesen im Verlauf, Fremdes nicht', read.join('|') === w.turns.join('|'), read.join('|')); }
+  /* ---------------------------------------------------------------- Verbrauch */
+  const pc = peerHere().id, H = 3_600_000, hours = [Date.now() - 24 * H, Math.floor(Date.now() / H - 1) * H, Date.now() + 60_000]; // Gezählt wird je volle Stunde: Läge die Grenze mitten in einer, ginge es kurz nach voller Stunde schief
+  const used = await until('Tokens drüben', async () => { const u = await k.call('usage', [pc, hours]); return u.ready === 1 && u.bars[1][0] > 0 && u; }, 60_000);
+  ok('Der Dienst zählt Tokens und nennt sie drüben je Abschnitt, Projekt und Modell', JSON.stringify(used.bars) === '[[0,0,0,0,0],[1234,0,3,5000,70]]' && used.projects.length === 1 && used.projects[0].id === far('Leitstand').id && used.models[0].model === 'claude-opus-5-6', JSON.stringify(used.bars));
+  const args = fs.readFileSync(path.join(HOME, 'claude-args.txt'), 'utf8').split('\n'), line_ = args[args.lastIndexOf('--settings') + 1];
+  ok('Eine Sitzung bekommt die stumme Statuszeile mit', /limits-statuszeile/.test(line_) && JSON.parse(fs.readFileSync(line_, 'utf8')).statusLine.type === 'command', line_);
+  const box = line_.replace(/-statuszeile.*$/, ''), report = (n, spent) => fs.writeFileSync(path.join(box, `${spent}.json`), JSON.stringify({ session_id: 'x', cost: { total_api_duration_ms: spent }, rate_limits: { five_hour: { used_percentage: n, resets_at: Math.floor(Date.now() / 1000) + 9000 } } }));
+  const was = (await json('peers'))[0].share; await cli(['share', 'note', '--projects', 'Kasse,Leitstand', '--level', 'work']);
+  report(41, 1); await wait(1500); ok('Bei ausgewählten Projekten bleiben die Limits hier', k.mixed().accounts.length === 0 && (await json('peers'))[0].share.limits === false);
+  const on = await cli(['share', 'note', '--limits', 'on']); ok('--limits allein lässt Projekte und Recht stehen', on.code === 0 && /Darf arbeiten\. Sieht auch die Limits deines Claude-Kontos\./.test(on.out.replace(/\s+/g, ' ')), on.err.trim());
+  await until('Limits drüben', () => k.mixed().accounts[0]?.limits[0]?.used === 41); report(42, 2); await until('neuer Wert drüben', () => k.mixed().accounts[0]?.limits[0]?.used === 42); ok('Danach stehen sie drüben, und ein neuer Wert kommt von selbst', true);
+  await cli(['share', 'note', '--limits', 'off']); await until('Limits drüben weg', () => k.mixed().accounts.length === 0); ok('--limits off nimmt sie sofort zurück', true);
+  if (was.projects === 'all') await cli(['share', 'note', '--projects', 'all', '--level', was.level]);
+
   const refuse = screen(['service', 'stop']); await refuse.until('Rückfrage', /Gerade arbeitet ein Agent[\s\S]*Trotzdem\?/); refuse.type('n'); await refuse.exit;
   ok('service stop fragt nach, solange ein Agent arbeitet, und n lässt alles laufen', /Der Dienst läuft weiter/.test(refuse.text(true)) && service.exitCode === null);
   // Aktualisieren und Entfernen rufen diesen Befehl auf und erfahren nur seinen Ausgang

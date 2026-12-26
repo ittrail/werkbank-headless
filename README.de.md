@@ -13,7 +13,7 @@ $ werkbank status
 Büro-Server
 ■━■  Erreichbar über werkbank-proxy.ittrail.cloud
 
-Gestartet   vor 3 Tagen, Version 1.2.1
+Gestartet   vor 3 Tagen, Version 1.3.0
 Projekte    3, dazu 1 ausgeblendet
 Agents      2 offen, davon 1 bei der Arbeit
 Daten       /home/anna/.local/share/werkbank
@@ -22,15 +22,19 @@ Daten       /home/anna/.local/share/werkbank
 ■━■   Handy    Verbunden   darf arbeiten
 ```
 
-## Vorweg: Claude fragt nicht nach
+## Vorweg: ob Claude nachfragt
 
-Neue Sitzungen starten wie in der Desktop-App mit `--dangerously-skip-permissions`. Agents führen Befehle also aus und ändern Dateien, ohne auf eine Erlaubnis zu warten, und haben dabei alle Rechte deines Kontos. Soll Claude nachfragen, gib das ein:
+Claude fragt, bevor es Befehle ausführt oder Dateien ändert. Die Fragen erscheinen auf dem Gerät, von dem aus du den Dienst bedienst, und die Sitzung wartet auf deine Antwort. Sollen Agents ohne Rückfrage arbeiten, gib das ein:
+
+```sh
+werkbank config claude-args --dangerously-skip-permissions
+```
+
+Sie haben dann alle Rechte deines Kontos. **Bis Version 1.2.1 war das die Voreinstellung.** Aktualisierst du von dort, bleibt deine Einstellung, wie sie ist. So bringst du Claude dazu, zu fragen:
 
 ```sh
 werkbank config claude-args --permission-mode default
 ```
-
-Die Fragen erscheinen dann auf dem Gerät, von dem aus du den Dienst bedienst.
 
 ## Installieren
 
@@ -97,6 +101,8 @@ Beim Beenden und Neustarten enden auch die Agents darin. Arbeiten gerade welche,
 
 Hast du Werkbank erst mit `werkbank run` ausprobiert und das Terminal ist noch offen, fragt `service install`, ob es diesen Dienst beenden darf.
 
+**Verbrauch, Limits und Zeitpläne** stehen auf den Geräten, von denen aus du den Dienst bedienst. Der Dienst zählt die Tokens in den Verläufen auf seinem Rechner und reicht die Limits des Claude-Kontos weiter, das dort angemeldet ist. Bleibt eine Sitzung an einem Limit stehen, kannst du sie danach weiterarbeiten lassen, und Aufträge können zu festen Zeiten von selbst starten. Beides geschieht im Dienst, dein PC oder Handy darf dann aus sein.
+
 ## Befehle
 
 Jeder Befehl erklärt sich mit `--help`. Die Ausgabe ist deutsch oder englisch wie dein System, sonst `--lang de|en`.
@@ -104,10 +110,10 @@ Jeder Befehl erklärt sich mit `--help`. Die Ausgabe ist deutsch oder englisch w
 | Befehl | tut |
 |---|---|
 | `werkbank status` | zeigt, ob der Dienst läuft und wer verbunden ist |
-| `werkbank pair [--projects all\|<Namen>] [--level view\|work] [--no-qr]` | lädt ein Handy oder einen anderen PC ein |
+| `werkbank pair [--projects all\|<Namen>] [--level view\|work] [--limits on\|off] [--no-qr]` | lädt ein Handy oder einen anderen PC ein |
 | `werkbank join` | nimmt eine Einladung an |
 | `werkbank peers` | zeigt alle Verbindungen und was sie dürfen |
-| `werkbank share [<Name>]` | ändert, was eine Verbindung sehen und tun darf; gilt sofort |
+| `werkbank share [<Name>]` | ändert, was eine Verbindung sehen und tun darf; gilt sofort. `--limits on\|off` zeigt oder verbirgt die Limits deines Claude-Kontos |
 | `werkbank rename <Name> <neuer Name>` | gibt einer Verbindung einen anderen Namen |
 | `werkbank unpair [<Name>]` | trennt eine Verbindung, für beide Seiten |
 | `werkbank projects [--all]` | zeigt, was dieser Rechner anbietet |
@@ -157,7 +163,7 @@ Ist eine Datei mit Einstellungen oder Verbindungen beschädigt, startet der Dien
 
 | Repo | Inhalt |
 |---|---|
-| [werkbank](https://github.com/ittrail/werkbank) | Das Windows-Programm und der Kern, den dieser Dienst mitbenutzt |
+| [werkbank](https://github.com/ittrail/werkbank) | Das Programm mit Fenster und der Kern, den dieser Dienst mitbenutzt |
 | **werkbank-headless** (dieses) | Der Dienst ohne Fenster für Windows, macOS und Linux |
 | [werkbank-proxy](https://github.com/ittrail/werkbank-proxy) | Der Vermittler, über den die Geräte einander finden |
 | [werkbank-client-kern](https://github.com/ittrail/werkbank-client-kern) | Der gemeinsame Rust-Kern der beiden Apps |
