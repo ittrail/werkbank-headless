@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+- Shows connected devices with the permission "Work" the folder of a shared project, only for viewing. The other side needs 1.4 too.
+- Passes on what subagents did and which files belong to an answer, so Werkbank 1.4 can show them in the history.
+- Also finds files that Claude mentions only by name and files that subagents have written. After the update the service
+  reads your histories once more in the background.
+
 ## 1.3.0
 
 **Before you update**

@@ -13,7 +13,7 @@ $ werkbank status
 Büro-Server
 ■━■  Erreichbar über werkbank-proxy.ittrail.cloud
 
-Gestartet   vor 3 Tagen, Version 1.3.0
+Gestartet   vor 3 Tagen, Version 1.4.0
 Projekte    3, dazu 1 ausgeblendet
 Agents      2 offen, davon 1 bei der Arbeit
 Daten       /home/anna/.local/share/werkbank

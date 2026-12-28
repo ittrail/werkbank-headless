@@ -20,7 +20,7 @@ $ werkbank status
 Office server
 ■━■  Reachable via werkbank-proxy.ittrail.cloud
 
-Started    3 days ago, version 1.3.0
+Started    3 days ago, version 1.4.0
 Projects   3, plus 1 hidden
 Agents     2 open, 1 of them working
 Data       /home/anna/.local/share/werkbank
